@@ -138,7 +138,9 @@ internal sealed class AndroidClient
         string protectionBase = protection.Split('|')[0];
         string shortName = name.StartsWith(AndroidPermission, StringComparison.Ordinal)
             ? name[AndroidPermission.Length..] : name;
-        string label = definition is { Label.Length: > 0 } ? definition.Label : SpecialPermissions.FriendlyLabel(shortName);
+        string deviceLabel = definition?.Label ?? "";
+        bool legacyStorage = name is AndroidPermission + "READ_EXTERNAL_STORAGE" or AndroidPermission + "WRITE_EXTERNAL_STORAGE";
+        string label = legacyStorage || deviceLabel.Length == 0 ? SpecialPermissions.FriendlyLabel(shortName) : deviceLabel;
         bool runtime = protectionBase == "dangerous";
         bool development = protection.Split('|').Contains("development");
         string kind = protectionBase switch
@@ -158,6 +160,8 @@ internal sealed class AndroidClient
         string state = grant?.Granted switch { true => "已授予", false => "未授予", _ => runtime ? "未授予" : "未报告" };
         bool? granted = grant?.Granted ?? (runtime ? false : null);
         var notes = new List<string>();
+        if (legacyStorage && deviceLabel.Length > 0 && deviceLabel != label)
+            notes.Add($"系统名称：{deviceLabel}");
         if (definition is { Description.Length: > 0 }) notes.Add(definition.Description);
         if (protection.Length > 0) notes.Add($"保护级别 {protection}");
         if (policy || system) notes.Add(policy ? "由设备策略固定。" : "由系统固定。");
@@ -171,7 +175,8 @@ internal sealed class AndroidClient
             if (granted is true && mode == "foreground") state = "已授予，仅前台可用";
             if (mode != "default") notes.Add($"AppOps {operation} = {mode}");
         }
-        return new PermissionEntry(name, label, kind, state, string.Join(Environment.NewLine, notes), granted, canChange);
+        return new PermissionEntry(name, label, kind, state, string.Join(Environment.NewLine, notes),
+            granted, canChange, DeviceLabel: deviceLabel);
     }
 
     private async Task<PermissionEntry> BuildSpecialAsync(Device device, string user, string package,

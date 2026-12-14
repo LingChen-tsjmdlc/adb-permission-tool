@@ -31,7 +31,13 @@ internal record Definition(string Protection, string Label, string Description);
 
 internal record PermissionEntry(
     string Id, string Label, string Kind, string State, string Description,
-    bool? Granted = null, bool CanChange = false, SpecialAccess? Special = null);
+    bool? Granted = null, bool CanChange = false, SpecialAccess? Special = null, string DeviceLabel = "")
+{
+    public bool MatchesSearch(string term) =>
+        Label.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
+        DeviceLabel.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
+        Id.Contains(term, StringComparison.OrdinalIgnoreCase);
+}
 
 internal record AppPermissions(IReadOnlyList<PermissionEntry> Items, int TargetSdk, string Version);
 

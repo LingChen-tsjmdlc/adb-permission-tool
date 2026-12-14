@@ -338,8 +338,7 @@ internal sealed class MainWindow : Window
                 2 => item.Special is not null,
                 3 => !item.CanChange && item.Special is null,
                 _ => true
-            }) && (item.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
-                item.Id.Contains(term, StringComparison.OrdinalIgnoreCase)))
+            }) && item.MatchesSearch(term))
             .OrderBy(item => item.CanChange ? 0 : item.Special is not null ? 1 : 2)
             .ThenBy(item => item.Label, StringComparer.CurrentCultureIgnoreCase);
         permissions.Items.Clear();

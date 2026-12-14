@@ -64,8 +64,8 @@ internal static class SpecialPermissions
 
     public static string FriendlyLabel(string shortName) => shortName switch
     {
-        "READ_EXTERNAL_STORAGE" => "读取文件（旧版）",
-        "WRITE_EXTERNAL_STORAGE" => "写入文件（旧版）",
+        "READ_EXTERNAL_STORAGE" => "文件权限 · 读取（旧版）",
+        "WRITE_EXTERNAL_STORAGE" => "文件权限 · 写入（旧版）",
         "READ_MEDIA_IMAGES" => "照片",
         "READ_MEDIA_VIDEO" => "视频",
         "READ_MEDIA_AUDIO" => "音乐和音频",
