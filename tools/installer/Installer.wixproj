@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>zh-CN</Cultures>
+    <OutputType>Package</OutputType>
+    <OutputName>ADB-Permission-Tool-$(ProductVersion)-win-x64</OutputName>
+    <DebugType>none</DebugType>
+    <DefineConstants>ProductVersion=$(ProductVersion)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <BindPath Include="$(InstallerPayload)" BindName="Payload" />
+  </ItemGroup>
+</Project>

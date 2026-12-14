@@ -19,7 +19,8 @@ internal sealed class AndroidClient
 
     public async Task<IReadOnlyList<Device>> DiscoverAsync(CancellationToken cancel)
     {
-        adb = LocateAdb() ?? throw new AndroidException("找不到 adb.exe。请完整解压程序并保留 adb 文件夹。");
+        adb = LocateAdb() ?? throw new AndroidException(
+            "找不到 adb.exe。请安装 Android Platform-Tools，然后在程序目录的 adb-path.txt 中填写 adb.exe 的完整路径。");
         return AndroidParsing.Devices((await RunAsync(["devices", "-l"], cancel)).Output);
     }
 
@@ -266,6 +267,7 @@ internal sealed class AndroidClient
             configured,
             Path.Combine(AppContext.BaseDirectory, "adb", "adb.exe"),
             Path.Combine(AppContext.BaseDirectory, "adb.exe"),
+            ReadLocalAdbPath(),
             sdk is null ? null : Path.Combine(sdk, "platform-tools", "adb.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Android", "Sdk", "platform-tools", "adb.exe")
@@ -273,6 +275,17 @@ internal sealed class AndroidClient
         foreach (string path in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
             if (!string.IsNullOrWhiteSpace(path)) candidates.Add(Path.Combine(path.Trim('"'), "adb.exe"));
         return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private static string? ReadLocalAdbPath()
+    {
+        try
+        {
+            string path = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "adb-path.txt")).Trim();
+            return Path.IsPathFullyQualified(path) ? path : null;
+        }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
     }
 
     private async Task<string> ReadOptionalAsync(Device device, CancellationToken cancel, params string[] args)

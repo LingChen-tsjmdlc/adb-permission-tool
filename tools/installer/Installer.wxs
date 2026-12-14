@@ -1,0 +1,80 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="ADB 权限管理器" Manufacturer="ADB Permission Tool"
+           Version="$(var.ProductVersion)" Language="2052" Codepage="936"
+           UpgradeCode="8D06B0D1-2791-423A-A7B6-B330089A57C5" Scope="perMachine">
+    <SummaryInformation Codepage="936" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更新版本的 ADB 权限管理器。" />
+    <Property Id="WINDOWS_MAJOR_VERSION">
+      <RegistrySearch Id="WindowsMajorVersion" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentMajorVersionNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="WINDOWS_CURRENT_BUILD">
+      <RegistrySearch Id="WindowsCurrentBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition='Installed OR (VersionNT64 AND WINDOWS_MAJOR_VERSION AND WINDOWS_CURRENT_BUILD &gt;= "19041")'
+            Message="此安装包需要 Windows 10 2004 或更新版本的 x64 系统。" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="可以从开始菜单打开 ADB 权限管理器。" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ADB Permission Tool" />
+    </StandardDirectory>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="ApplicationExecutable" Guid="83FBFE5C-A917-4AF3-9536-4A29A3CAA41F">
+        <File Id="ApplicationExe" Source="!(bindpath.Payload)\AdbPermissionTool.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ADB 权限管理器"
+                    Advertise="yes" WorkingDirectory="INSTALLFOLDER" />
+        </File>
+      </Component>
+    </DirectoryRef>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <Feature Id="Application" Title="ADB 权限管理器" Level="1">
+      <Files Directory="INSTALLFOLDER" Include="!(bindpath.Payload)\**">
+        <Exclude Files="!(bindpath.Payload)\AdbPermissionTool.exe" />
+        <Exclude Files="!(bindpath.Payload)\adb-path.txt" />
+      </Files>
+      <ComponentRef Id="ApplicationExecutable" />
+    </Feature>
+
+    <UI Id="AdbPermissionSetup">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="9" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="12" Bold="yes" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <Dialog Id="InstallAdbPermissionTool" Width="370" Height="150" Title="安装 [ProductName]">
+        <Control Id="Title" Type="Text" X="18" Y="16" Width="334" Height="22"
+                 Text="{\WixUI_Font_Title}安装 [ProductName]" />
+        <Control Id="Description" Type="Text" X="18" Y="48" Width="334" Height="55"
+                 Text="安装到此电脑。安装完成后，可从开始菜单打开软件。" />
+        <Control Id="InstallButton" Type="PushButton" X="226" Y="120" Width="60" Height="18"
+                 Default="yes" ElevationShield="yes" Text="安装(&amp;I)">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="CancelButton" Type="PushButton" X="294" Y="120" Width="60" Height="18"
+                 Cancel="yes" Text="取消(&amp;C)">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" />
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <InstallUISequence>
+        <Show Dialog="InstallAdbPermissionTool" Before="ProgressDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common" />
+  </Package>
+</Wix>
